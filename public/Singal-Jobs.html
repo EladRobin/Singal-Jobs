@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>לוח דרושים</title>
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--tx:#1c2333;--mut:#6b7385;--ac:#3b5bdb;--ac2:#e7ecff;--bd:#e2e6f0;--ok:#2b8a3e;--okbg:#e6f6ea;--bad:#c92a2a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141824;--card:#1e2433;--tx:#eef1f8;--mut:#9aa3b8;--ac:#7c97ff;--ac2:#28304a;--bd:#2f374d;--ok:#69db7c;--okbg:#1d3326;--bad:#ff8787}}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:"Segoe UI",Arial,Helvetica,sans-serif;line-height:1.5}
+.wrap{max-width:820px;margin:0 auto;padding:20px 16px 60px}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+h1{margin:0;font-size:1.7rem}
+.badge{font-size:.8rem;background:var(--ac2);color:var(--ac);padding:3px 10px;border-radius:99px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px;margin-bottom:14px}
+.job h2{margin:0 0 4px;font-size:1.15rem}
+.meta{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.chip{font-size:.8rem;background:var(--ac2);color:var(--ac);padding:2px 10px;border-radius:99px}
+.chip.ok{background:var(--okbg);color:var(--ok)}
+.chip.no{background:var(--bd);color:var(--mut)}
+p{margin:6px 0;white-space:pre-wrap}
+.mut{color:var(--mut);font-size:.9rem}
+button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:7px 14px}
+button.pri{background:var(--ac);border-color:var(--ac);color:#fff}
+button.del{color:var(--bad)}
+button:disabled{opacity:.5;cursor:default}
+input,textarea,select{font:inherit;width:100%;padding:8px 10px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);margin-bottom:8px}
+label{font-size:.85rem;color:var(--mut)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+details{margin-top:10px}
+summary{cursor:pointer;color:var(--ac)}
+.empty{text-align:center;color:var(--mut);padding:30px}
+.msg{padding:10px 14px;border-radius:10px;background:var(--ac2);color:var(--ac);margin-bottom:14px;font-size:.9rem}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
+.ov[hidden]{display:none}
+.dlg{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:18px;max-width:340px;width:100%}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.grid .empty{grid-column:1/-1}
+.grid .job{margin:0;display:flex;flex-direction:column;border-top:5px solid var(--ac);box-shadow:0 2px 8px rgba(0,0,0,.06);transition:transform .15s,box-shadow .15s}
+.grid .job:hover{transform:translateY(-3px);box-shadow:0 10px 22px rgba(0,0,0,.14)}
+.grid .job.mine{border-top-color:var(--ok)}
+.grid .job h2{font-size:1.1rem;margin-bottom:6px}
+.grid .job>p{flex:1}
+.filters{display:grid;grid-template-columns:2fr 1fr;gap:10px;margin-bottom:14px}.filters input,.filters select{margin:0}.count{font-size:.85rem;color:var(--mut);margin:0 2px 10px}@media(max-width:520px){.filters{grid-template-columns:1fr}}
+@media(max-width:520px){.row{grid-template-columns:1fr}.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>📋 לוח דרושים</h1>
+    <span><button id="loginBtn">🔐 כניסת מנהל</button> <button id="logoutBtn" hidden>יציאה</button> <span class="badge" id="role">תצוגת תלמיד</span></span>
+  </header>
+  <div id="note"></div>
+  <div id="admin" hidden>
+    <div class="card">
+      <b>פרסום עבודה חדשה</b>
+      <div style="margin-top:10px">
+        <label>📚 מאגר עבודות מוכנות</label><select id="tpl"></select>
+        <label>כותרת</label><input id="t" maxlength="100">
+        <label>תיאור העבודה</label><textarea id="d" rows="3"></textarea>
+        <div class="row">
+          <div><label>שעות התנדבות</label><input id="p" type="number" min="0" step="0.5" placeholder="למשל: 3"></div>
+          <div><label>מועד אחרון להגשה</label><input id="dl" type="date"></div>
+        </div>
+        <label>כמה מבצעים דרושים? (השאר ריק = ללא הגבלה)</label>
+        <input id="s" type="number" min="1">
+        <div class="acts" style="margin-top:0"><button class="pri" id="add">פרסם עבודה</button><button id="sv">💾 שמור במאגר שלי</button><button class="del" id="rm" hidden>🗑 מחק מהמאגר שלי</button></div>
+      </div>
+    </div>
+  </div>
+  <section class="filters" aria-label="סינון עבודות">
+    <input id="q" type="search" placeholder="🔎 חיפוש לפי שם או תיאור עבודה" aria-label="חיפוש עבודות">
+    <select id="statusFilter" aria-label="סינון לפי סטטוס">
+      <option value="all">כל העבודות</option><option value="open">עבודות פתוחות</option><option value="closed">עבודות סגורות</option><option value="full">משרות מלאות</option>
+    </select>
+  </section>
+  <p class="count" id="count" aria-live="polite"></p>
+  <div id="list"><div class="empty">טוען…</div></div>
+</div>
+<div class="ov" id="modal" hidden><div class="dlg"><p id="mm"></p><input id="mi" type="password" hidden><div class="acts"><button class="pri" id="mok">אישור</button><button id="mcn">ביטול</button></div></div></div>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=d=>d?new Date(d+"T00:00:00").toLocaleDateString("he-IL"):"";
+let jobs=[],apps=[],isAdmin=false,visitorId=localStorage.getItem("singalVisitorId");
+if(!visitorId){visitorId=(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random());localStorage.setItem("singalVisitorId",visitorId);}
+let myName=localStorage.getItem("singalMyName")||"",myPhone=localStorage.getItem("singalMyPhone")||"";
+async function api(url,opts={}){
+  const headers={...(opts.headers||{}),'Content-Type':'application/json','X-Visitor-ID':visitorId};
+  const res=await fetch('/api'+url,{...opts,headers,credentials:'same-origin'});
+  const data=await res.json().catch(()=>({error:'תגובה לא תקינה מהשרת'}));
+  if(!res.ok)throw new Error(data.error||'הפעולה נכשלה');return data;
+}
+function dlg(msg,o={}){return new Promise(resolve=>{const m=$('modal'),i=$('mi'),ok=$('mok'),cn=$('mcn');$('mm').textContent=msg;i.hidden=!o.input;i.value='';cn.hidden=!(o.input||o.confirm);m.hidden=false;if(o.input)i.focus();const done=v=>{m.hidden=true;ok.onclick=cn.onclick=i.onkeydown=null;resolve(v)};ok.onclick=()=>done(o.input?i.value:true);cn.onclick=()=>done(o.input?null:false);i.onkeydown=e=>{if(e.key==='Enter')ok.click()}})}
+window.alert=m=>dlg(String(m));
+function applicantsOf(id){return apps.filter(a=>a.jobId===id)}
+function expired(j){return !!(j.deadline&&new Date(j.deadline+'T23:59:59')<new Date())}
+function isClosed(j){return !!j.closed||expired(j)}
+function isFull(j){return !!(j.slots&&Number(j.applicationCount||0)>=Number(j.slots))}
+function render(){
+ const el=$('list');el.className=isAdmin?'':'grid';
+ const query=$('q').value.trim().toLocaleLowerCase('he'),status=$('statusFilter').value;
+ const visible=jobs.filter(j=>{const closed=isClosed(j),full=isFull(j);const matchText=!query||[j.title,j.desc,j.pay].some(v=>String(v||'').toLocaleLowerCase('he').includes(query));const matchStatus=status==='all'||(status==='open'&&!closed&&!full)||(status==='closed'&&closed)||(status==='full'&&full&&!closed);return matchText&&matchStatus});
+ $('count').textContent=`מציג ${visible.length} מתוך ${jobs.length} עבודות`;
+ if(!visible.length){el.innerHTML='<div class="empty">לא נמצאו עבודות התואמות לסינון.</div>';return;}
+ el.innerHTML=visible.map(j=>{const ap=applicantsOf(j.id),mine=apps.some(a=>a.jobId===j.id&&a.mine),closed=isClosed(j),full=isFull(j),slots=j.slots?Number(j.slots):0;
+ const chips=[j.pay?`<span class="chip">⏱ ${esc(j.pay)}${/^[\d.]+$/.test(String(j.pay))?' שעות התנדבות':''}</span>`:'',j.deadline?`<span class="chip">📅 עד ${fmt(j.deadline)}</span>`:'',`<span class="chip">👥 ${j.applicationCount||0}${slots?' / '+slots:''} הגישו</span>`,closed?'<span class="chip no">סגורה</span>':(full?'<span class="chip no">מלאה</span>':'<span class="chip ok">פתוחה</span>'),mine?'<span class="chip ok">✔ הגשת בקשה</span>':''].join('');
+ let act='';if(!isAdmin&&!closed){act=mine?`<button data-w="${j.id}">בטל הגשה</button>`:(full?'':`<button class="pri" data-a="${j.id}">אני רוצה לבצע</button>`)}
+ const form=`<div class="card" data-form="${j.id}" hidden style="margin:10px 0 0"><label>שם מלא</label><input class="fn" maxlength="100" value="${esc(myName)}"><label>טלפון / דרך יצירת קשר</label><input class="fp" maxlength="40" type="tel" value="${esc(myPhone)}"><label>הערה (אופציונלי)</label><input class="fo" maxlength="500"><button class="pri" data-send="${j.id}">שלח בקשה</button></div>`;
+ const adm=isAdmin?`<div class="acts"><button data-c="${j.id}">${j.closed?'פתח מחדש':'סגור גיוס'}</button><button class="del" data-d="${j.id}">מחק</button></div>`:'';
+ const people=isAdmin&&ap.length?`<details open><summary>מגישים (${ap.length})</summary>${ap.map(a=>`<p>• <b>${esc(a.name)}</b>${a.phone?' · '+esc(a.phone):''}${a.note?' — '+esc(a.note):''}</p>`).join('')}</details>`:'';
+ return `<div class="card job"><h2>${esc(j.title)}</h2><p>${esc(j.desc)}</p><div class="meta">${chips}</div><div class="acts" style="margin-top:0">${act}</div>${form}${people}${adm}</div>`;
+ }).join('');
+}
+$('q').addEventListener('input',render);$('statusFilter').addEventListener('change',render);
+async function refresh(){const data=await api('/jobs');jobs=data.jobs;const mine=await api('/my-applications');apps=mine.applications.map(a=>({...a,mine:true}));if(isAdmin){const a=await api('/admin/applications');apps=a.applications;}render();}
+$('list').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;try{
+ if(d.a){const f=document.querySelector(`[data-form="${d.a}"]`);f.hidden=!f.hidden;}
+ else if(d.send){const f=document.querySelector(`[data-form="${d.send}"]`),name=f.querySelector('.fn').value.trim(),phone=f.querySelector('.fp').value.trim(),note=f.querySelector('.fo').value.trim();if(!name||!phone){alert('נא להזין שם מלא ומספר טלפון');return;}b.disabled=true;await api('/applications',{method:'POST',body:JSON.stringify({jobId:d.send,name,phone,note})});myName=name;myPhone=phone;localStorage.setItem('singalMyName',name);localStorage.setItem('singalMyPhone',phone);alert('הבקשה נשלחה בהצלחה');await refresh();}
+ else if(d.w){if(await dlg('לבטל את הבקשה לעבודה זו?',{confirm:true})){await api('/applications/'+encodeURIComponent(d.w),{method:'DELETE'});await refresh();}}
+ else if(d.c){const j=jobs.find(x=>x.id===d.c);await api('/admin/jobs/'+encodeURIComponent(d.c),{method:'PATCH',body:JSON.stringify({closed:!j.closed})});await refresh();}
+ else if(d.d){if(await dlg('למחוק את העבודה ואת כל הבקשות שהוגשו אליה?',{confirm:true})){await api('/admin/jobs/'+encodeURIComponent(d.d),{method:'DELETE'});await refresh();}}
+ }catch(err){alert(err.message);b.disabled=false;}});
+const BASE=[
+{n:'עזרה בספרייה',d:'סידור ספרים על המדפים, השאלה והחזרה, ועזרה לתלמידים בחיפוש חומר.',p:'',s:2},{n:'עזרה בקפיטריה',d:'עזרה בהגשה, בניקיון שולחנות ובסידור הקפיטריה בהפסקות.',p:'',s:3},{n:'סידור כיתות וציוד',d:'סידור שולחנות וכיסאות, חלוקת ציוד ואיסוף בסוף היום.',p:'',s:4},{n:'שיעורי עזר לתלמידים צעירים',d:'הוראה פרטנית או בקבוצה קטנה במתמטיקה, באנגלית או בעברית.',p:'',s:5},{n:'עזרה באירוע בית ספרי',d:'הקמה, קבלת פנים, הכוונה וניקיון באירוע או בטקס בית ספרי.',p:'',s:6},{n:'צילום ותיעוד אירועים',d:'צילום תמונות ווידאו באירועי בית הספר והעלאתם לארכיון.',p:'',s:2},{n:'עזרה במעבדת מחשבים',d:'הכנת עמדות, עזרה בבעיות בסיסיות ותמיכה בתלמידים בשיעורים.',p:'',s:2},{n:'טיפוח הגינה והחצר',d:'השקיה, ניקיון ושתילה בגינת בית הספר.',p:'',s:5},{n:'הדפסות והכנת חומרים',d:'הדפסה, צילום וקיפול חומרי לימוד עבור המורים.',p:'',s:2}];
+let myTpl=[];try{myTpl=JSON.parse(localStorage.getItem('jobTpl')||'[]')}catch(e){}
+const allTpl=()=>BASE.concat(myTpl.map(x=>({...x,c:1})));
+function fillTpl(){$('tpl').innerHTML='<option value="">— בחר עבודה מהמאגר —</option>'+allTpl().map((x,i)=>`<option value="${i}">${x.c?'⭐ ':''}${esc(x.n)}</option>`).join('')};fillTpl();
+function saveTpl(){localStorage.setItem('jobTpl',JSON.stringify(myTpl))}
+$('tpl').onchange=()=>{const v=$('tpl').value;$('rm').hidden=true;if(v==='')return;const x=allTpl()[v];$('t').value=x.n;$('d').value=x.d;$('p').value=x.p||'';$('s').value=x.s||'';$('rm').hidden=!x.c};
+$('sv').onclick=()=>{const n=$('t').value.trim();if(!n){alert('נא להזין כותרת');return}myTpl.push({n,d:$('d').value.trim(),p:$('p').value.trim(),s:$('s').value?Number($('s').value):0});saveTpl();fillTpl();alert('נשמר במאגר האישי בדפדפן הזה')};
+$('rm').onclick=()=>{const i=Number($('tpl').value)-BASE.length;if(i>=0){myTpl.splice(i,1);saveTpl();fillTpl();$('rm').hidden=true}};
+$('add').onclick=async()=>{const title=$('t').value.trim();if(!title){alert('נא להזין כותרת');return}try{await api('/admin/jobs',{method:'POST',body:JSON.stringify({title,desc:$('d').value.trim(),pay:$('p').value.trim(),deadline:$('dl').value,slots:$('s').value?Number($('s').value):0})});['t','d','p','dl','s'].forEach(i=>$(i).value='');await refresh();alert('העבודה פורסמה')}catch(e){alert(e.message)}};
+$('loginBtn').onclick=async()=>{const password=await dlg('הזן סיסמת מנהל',{input:true});if(password===null)return;try{await api('/admin/login',{method:'POST',body:JSON.stringify({password})});isAdmin=true;$('loginBtn').hidden=true;$('logoutBtn').hidden=false;$('role').textContent='מצב מנהל';$('admin').hidden=false;await refresh()}catch(e){alert(e.message)}};
+$('logoutBtn').onclick=async()=>{try{await api('/admin/logout',{method:'POST',body:'{}'})}catch(e){}isAdmin=false;apps=apps.filter(a=>a.mine);$('loginBtn').hidden=false;$('logoutBtn').hidden=true;$('role').textContent='תצוגת תלמיד';$('admin').hidden=true;await refresh()};
+(async()=>{try{const s=await api('/admin/status');isAdmin=!!s.isAdmin;if(isAdmin){$('loginBtn').hidden=true;$('logoutBtn').hidden=false;$('role').textContent='מצב מנהל';$('admin').hidden=false}await refresh()}catch(e){$('role').textContent='אין חיבור לשרת';$('list').innerHTML='<div class="empty">לא ניתן לטעון נתונים. יש לבדוק שהשרת פועל.</div>';}})();
+</script>
+</body>
+</html>
